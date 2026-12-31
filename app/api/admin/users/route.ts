@@ -97,12 +97,31 @@ export async function GET(request: NextRequest) {
       };
     });
 
+    // Read pagination metadata returned by Supabase Auth.
+    const pagination = data as typeof data & {
+      total?: number;
+      nextPage?: number | null;
+      lastPage?: number | null;
+    };
+
+    const total =
+      typeof pagination.total === "number"
+        ? pagination.total
+        : users.length;
+
+    const hasMore =
+      typeof pagination.nextPage === "number"
+        ? pagination.nextPage > page
+        : typeof pagination.lastPage === "number"
+          ? pagination.lastPage > page
+          : users.length === perPage;
+
     return NextResponse.json({
       users,
-      total: users.length,
+      total,
       page,
       perPage,
-      hasMore: users.length === perPage,
+      hasMore,
     });
   } catch (error) {
     console.error("Admin users GET error:", error);

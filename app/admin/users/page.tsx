@@ -1,4 +1,4 @@
-
+ 
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -17,6 +17,8 @@ const PER_PAGE = 50;
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [total, setTotal] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -58,6 +60,8 @@ export default function AdminUsersPage() {
       }
 
       setUsers(Array.isArray(result.users) ? result.users : []);
+      setTotal(typeof result.total === "number" ? result.total : 0);
+      setHasMore(result.hasMore === true);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
@@ -177,7 +181,12 @@ export default function AdminUsersPage() {
         <section className="rounded-xl border border-white/10 bg-[#171729] p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Registered Users</h2>
+              <h2 className="text-lg font-semibold">
+                Registered Users
+              </h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Total registered users: {total}
+              </p>
               <p className="mt-1 text-sm text-gray-400">
                 Showing {filteredUsers.length} users on this page
               </p>
@@ -303,7 +312,7 @@ export default function AdminUsersPage() {
 
             <button
               onClick={() => setPage((current) => current + 1)}
-              disabled={loading || users.length < PER_PAGE}
+              disabled={loading || !hasMore}
               className="rounded-lg border border-white/10 px-4 py-2 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-30"
             >
               Next
